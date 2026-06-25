@@ -1,0 +1,128 @@
+7.24) create table Employee(
+     empNo varchar(20) not null,
+     fName varchar(50),
+     lName varchar(50),
+     address varchar(100),
+     DOB date,
+     sex enum("M","F"),
+     position enum("Manager","Team Leader","Analyst","Software Developer"),
+     deptNo varchar(20),
+     constraint pk primary key (empNo)
+     );
+
+     create table Department(
+     deptNo varchar(20) not null,
+     deptName varchar(50),
+     mgrEmpNo varchar(20),
+     constraint pk primary key (deptNo),
+     constraint fk_emp foreign key (mgrEmpNo) references employee (empNo)
+     );
+
+    alter table employee add constraint fk_deptNo foreign key (deptNo) references department (deptNo);
+
+     create table project(
+     projNo varchar(20) not null,
+     projName varchar(100),
+     deptNo varchar(20),
+     constraint pk primary key (projNo),
+     constraint fk_dept foreign key(deptNo) references department (deptNo)
+     );
+
+     create table WorksOn(
+     empNo varchar(20),
+     projNo varchar(20),
+     dateWorked date,
+     hoursWorked int check(hoursWorked between 0 and 40),
+     constraint pk primary key (empNo,projNo,dateWorked),
+     constraint fk_empNo foreign key (empNo) references employee (empNo),
+     constraint fk_projNo foreign key (projNo) references project (projNo)
+     );
+
+7.25) create view femalemanagedprojects as
+     select p.projNo, p.projName, p.deptNo
+     from project p
+     join department d on p.deptNo = d.deptNo
+     join employee e on d.mgrempno = e.empNo
+     where e.sex = "F"
+     order by p.projName;
+
+7.26)  create view empprojectdetails as
+    select 
+    e.empNo,
+    e.fName,
+    e.lName,
+    p.projName,
+    w.hoursWorked
+from employee e
+join worksOn w on e.empNo = w.empNo
+join project p on w.projNo = p.projNo;
+
+
+7.27)  a)SELECT * FROM EmpProject;
++-------+--------+------------+
+| empNo | projNo | totalHours |
++-------+--------+------------+
+| E1    | SCCS   |         10 |
+| E10   | LEGL   |         10 |
+| E11   | ITIN   |         35 |
+| E12   | FINX   |         30 |
+| E13   | SALE   |         25 |
+| E14   | ITIN   |         28 |
+| E15   | RESR   |         32 |
+| E16   | OPRS   |         20 |
+| E17   | SCCS   |         40 |
+| E18   | SUPP   |         18 |
+| E19   | PROC   |         22 |
+| E2    | FINX   |         12 |
+| E20   | LEGL   |         27 |
+| E3    | ITIN   |         15 |
+| E4    | MKTG   |         14 |
+| E5    | SALE   |         16 |
+| E6    | RESR   |         11 |
+| E7    | OPRS   |         13 |
+| E8    | SUPP   |          9 |
+| E9    | PROC   |          8 |
++-------+--------+------------+
+
+b) select projNo from empproject where projNo = "SCCS";
++--------+
+| projNo |
++--------+
+| SCCS   |
+| SCCS   |
++--------+
+
+c)  select count(projNo) from empproject where empNo = "E1";
++---------------+
+| count(projNo) |
++---------------+
+|             1 |
++---------------+
+
+d) select empNo, totalHours from empproject group by empNo;
++-------+------------+
+| empNo | totalHours |
++-------+------------+
+| E1    |         10 |
+| E10   |         10 |
+| E11   |         35 |
+| E12   |         30 |
+| E13   |         25 |
+| E14   |         28 |
+| E15   |         32 |
+| E16   |         20 |
+| E17   |         40 |
+| E18   |         18 |
+| E19   |         22 |
+| E2    |         12 |
+| E20   |         27 |
+| E3    |         15 |
+| E4    |         14 |
+| E5    |         16 |
+| E6    |         11 |
+| E7    |         13 |
+| E8    |          9 |
+| E9    |          8 |
++-------+------------+
+
+7.28) A materialized view is like a saved copy of the result of a query. Instead of calculating the result every time, the database stores it and updates it when the original data changes. To keep it correct, the system can either rebuild it completely from the Part table sometimes, or update only the affected rows when changes happen. For example, if a new part is added with a cost above 1000, it can be added straight into the view, and if a part’s cost changes so it no longer qualifies, it can be removed. However, sometimes the database must still look at the Part table to be sure, especially because the same part number can appear multiple times under different contracts, so you need to check all related rows before deciding if it should stay in the view.
